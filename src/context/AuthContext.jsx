@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, email, full_name, role, department, avatar_url, created_at')
+      .select('id, email, full_name, role, department, department_code, specialty, grade, matricule, avatar_url, created_at')
       .eq('id', user.id)
       .single();
 
@@ -84,6 +84,29 @@ export function AuthProvider({ children }) {
     return { error };
   };
 
+  const signInWithMatricule = async (matricule, password) => {
+    if (demoMode || !supabase) {
+      const student = DEMO_USERS.find((u) => u.role === 'student') || DEMO_USERS[0];
+      setProfile({ ...student, matricule });
+      return { error: null };
+    }
+    try {
+      const response = await fetch('/api/auth/student-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ matricule, password }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.session) {
+        return { error: { message: result.error || 'تعذر تسجيل الدخول برقم التسجيل.' } };
+      }
+      const { error } = await supabase.auth.setSession(result.session);
+      return { error };
+    } catch (err) {
+      return { error: { message: err.message || 'تعذر الاتصال بخادم تسجيل الدخول.' } };
+    }
+  };
+
   const signUp = async ({ email, password, fullName, department }) => {
     if (demoMode || !supabase) {
       return { error: null };
@@ -132,6 +155,7 @@ export function AuthProvider({ children }) {
         demoMode,
         isSupabaseConfigured,
         signIn,
+        signInWithMatricule,
         signUp,
         signOut,
         refreshProfile,

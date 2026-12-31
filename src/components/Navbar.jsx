@@ -1,6 +1,7 @@
 import {
   GraduationCap,
   Home,
+  BookOpen,
   ShieldCheck,
   User,
   LogOut,
@@ -17,6 +18,7 @@ export default function Navbar({ activeTab, setActiveTab }) {
 
   const navItems = [
     { id: 'feed', label: 'المنشورات والإعلانات', icon: Home },
+    { id: 'memoire', label: 'مناقشات الماستر', icon: BookOpen },
     { id: 'profile', label: 'الملف الشخصي', icon: User },
   ];
 

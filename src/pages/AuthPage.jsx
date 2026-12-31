@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { GraduationCap, LogIn, UserPlus } from 'lucide-react';
+import { GraduationCap, LogIn, UserPlus, IdCard } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { DEPARTMENTS } from '../lib/sampleData';
 
 export default function AuthPage() {
-  const { signIn, signUp } = useAuth();
+  const { signIn, signInWithMatricule, signUp } = useAuth();
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
+  const [matricule, setMatricule] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
@@ -19,7 +20,12 @@ export default function AuthPage() {
     setLoading(true);
 
     try {
-      if (mode === 'login') {
+      if (mode === 'student') {
+        const { error } = await signInWithMatricule(matricule.trim(), password.trim());
+        if (error) {
+          setMessage({ type: 'error', text: error.message || 'تعذر تسجيل دخول الطالب' });
+        }
+      } else if (mode === 'login') {
         const { error } = await signIn(email.trim(), password);
         if (error) {
           setMessage({ type: 'error', text: error.message || 'تعذر تسجيل الدخول' });
@@ -71,7 +77,18 @@ export default function AuthPage() {
             }}
           >
             <LogIn size={16} />
-            <span>تسجيل الدخول</span>
+            <span>دخول بالبريد</span>
+          </button>
+          <button
+            type="button"
+            className={mode === 'student' ? 'active' : ''}
+            onClick={() => {
+              setMode('student');
+              setMessage({ type: '', text: '' });
+            }}
+          >
+            <IdCard size={16} />
+            <span>طالب (رقم التسجيل)</span>
           </button>
           <button
             type="button"
@@ -86,73 +103,113 @@ export default function AuthPage() {
           </button>
         </div>
 
+        {mode === 'student' && (
+          <div className="alert info">
+            في حالة العمل مع صديق (ثنائية) يكفي تسجيل من طالب واحد فقط.
+          </div>
+        )}
+
         {message.text && <div className={`alert ${message.type}`}>{message.text}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form">
-          {mode === 'signup' && (
+          {mode === 'student' ? (
             <>
               <label className="field">
-                <span>الاسم الكامل</span>
+                <span>رقم التسجيل</span>
                 <input
                   type="text"
                   className="input"
                   required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="مثال: أحمد بن محمد"
+                  dir="ltr"
+                  value={matricule}
+                  onChange={(e) => setMatricule(e.target.value)}
+                  placeholder="exp: 202331233001 (annee + mat de bac)"
                 />
               </label>
 
               <label className="field">
-                <span>القسم أو المصلحة</span>
-                <select
-                  className="select"
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                >
-                  {DEPARTMENTS.map((dept) => (
-                    <option key={dept} value={dept}>
-                      {dept}
-                    </option>
-                  ))}
-                </select>
+                <span>كلمة المرور (تاريخ الإزدياد)</span>
+                <input
+                  type="password"
+                  className="input"
+                  required
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="exp: 31122001"
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              {mode === 'signup' && (
+                <>
+                  <label className="field">
+                    <span>الاسم الكامل</span>
+                    <input
+                      type="text"
+                      className="input"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="مثال: أحمد بن محمد"
+                    />
+                  </label>
+
+                  <label className="field">
+                    <span>القسم أو المصلحة</span>
+                    <select
+                      className="select"
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                    >
+                      {DEPARTMENTS.map((dept) => (
+                        <option key={dept} value={dept}>
+                          {dept}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
+
+              <label className="field">
+                <span>البريد الإلكتروني الجامعي</span>
+                <input
+                  type="email"
+                  className="input"
+                  required
+                  dir="ltr"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@university.edu"
+                />
+              </label>
+
+              <label className="field">
+                <span>كلمة المرور</span>
+                <input
+                  type="password"
+                  className="input"
+                  required
+                  minLength={6}
+                  dir="ltr"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                />
               </label>
             </>
           )}
 
-          <label className="field">
-            <span>البريد الإلكتروني الجامعي</span>
-            <input
-              type="email"
-              className="input"
-              required
-              dir="ltr"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@university.edu"
-            />
-          </label>
-
-          <label className="field">
-            <span>كلمة المرور</span>
-            <input
-              type="password"
-              className="input"
-              required
-              minLength={6}
-              dir="ltr"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </label>
-
           <button type="submit" className="btn primary full" disabled={loading}>
             {loading
               ? 'جاري المعالجة...'
-              : mode === 'login'
-                ? 'دخول إلى المنصة'
-                : 'إنشاء الحساب'}
+              : mode === 'student'
+                ? 'دخول الطالب'
+                : mode === 'login'
+                  ? 'دخول إلى المنصة'
+                  : 'إنشاء الحساب'}
           </button>
         </form>
       </div>

@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import AuthPage from './pages/AuthPage';
 import FeedPage from './pages/FeedPage';
+import MemoirePage from './pages/MemoirePage';
 import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
 
@@ -30,6 +31,7 @@ function AppContent() {
       <Navbar activeTab={currentTab} setActiveTab={setActiveTab} />
       <main className="main-content">
         {currentTab === 'feed' && <FeedPage />}
+        {currentTab === 'memoire' && <MemoirePage />}
         {currentTab === 'profile' && <ProfilePage />}
         {currentTab === 'admin' && <AdminPage />}
       </main>
